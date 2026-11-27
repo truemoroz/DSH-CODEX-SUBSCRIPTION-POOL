@@ -14,9 +14,15 @@ afterEach(async () => {
   vi.restoreAllMocks()
 })
 
-async function mountCard(rejectSelection = false, modelsGate?: Promise<void>) {
+async function mountCard(
+  rejectSelection = false,
+  modelsGate?: Promise<void>,
+  initialModels: Array<{ id: string; name: string; enabled: boolean }> = [],
+  writableModels = true,
+) {
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
   let active = 'A'
+  let modelState = initialModels.map(model => ({ ...model }))
   const calls: { action: string; input: Record<string, unknown> }[] = []
   const rpc = { call: vi.fn(async (channel, endpoint, payload) => {
     expect(channel).toBe('/api')
@@ -25,7 +31,12 @@ async function mountCard(rejectSelection = false, modelsGate?: Promise<void>) {
     calls.push({ action, input })
     if (action === 'models') {
       if (modelsGate) await modelsGate
-      return { ok: true, value: { models: [] } }
+      return { ok: true, value: { models: modelState, customized: modelState.some(m => !m.enabled), writable: writableModels } }
+    }
+    if (action === 'set-models') {
+      const selected = new Set(input.modelIds as string[])
+      modelState = modelState.map(model => ({ ...model, enabled: selected.has(model.id) }))
+      return { ok: true, value: { ok: true, models: modelState, customized: modelState.some(m => !m.enabled), writable: writableModels } }
     }
     if (action === 'activate') {
       if (rejectSelection) return { ok: false, error: { code: 'codex/operation-failed', message: 'Could not select this account.' } }
@@ -123,5 +134,33 @@ describe('account card on the current DSH transport', () => {
     expect(document.querySelector('style[data-plugin="dsh-openai-codex-auth"]')).not.toBeNull()
     await f.plugin.dispose()
     expect(document.querySelector('style[data-plugin="dsh-openai-codex-auth"]')).toBeNull()
+  })
+
+  it('toggles available Codex models and prevents disabling the last enabled model', async () => {
+    const f = await mountCard(false, undefined, [
+      { id: 'gpt-6.1-sol', name: 'GPT-6.1 Sol', enabled: true },
+      { id: 'gpt-6-sol', name: 'GPT-6 Sol', enabled: true },
+      { id: 'gpt-5.6-luna', name: 'GPT-5.6 Luna', enabled: false },
+    ])
+    const solToggle = f.element.querySelector('button[data-model-toggle="gpt-6.1-sol"]') as HTMLButtonElement
+    const sixToggle = f.element.querySelector('button[data-model-toggle="gpt-6-sol"]') as HTMLButtonElement
+    const lunaToggle = f.element.querySelector('button[data-model-toggle="gpt-5.6-luna"]') as HTMLButtonElement
+    expect(solToggle.getAttribute('aria-checked')).toBe('true')
+    expect(sixToggle.getAttribute('aria-checked')).toBe('true')
+    expect(lunaToggle.getAttribute('aria-checked')).toBe('false')
+    expect(solToggle.disabled).toBe(false)
+
+    await act(async () => { sixToggle.click() })
+    expect(f.calls.filter(call => call.action === 'set-models')).toEqual([
+      { action: 'set-models', input: { modelIds: ['gpt-6.1-sol'] } },
+    ])
+    expect((f.element.querySelector('button[data-model-toggle="gpt-6.1-sol"]') as HTMLButtonElement).disabled).toBe(true)
+
+    const selectAll = [...f.element.querySelectorAll('button')].find(button => button.textContent === 'Select all')!
+    await act(async () => { selectAll.click() })
+    expect(f.calls.filter(call => call.action === 'set-models')[1]).toEqual({
+      action: 'set-models',
+      input: { modelIds: ['gpt-6.1-sol', 'gpt-6-sol', 'gpt-5.6-luna'] },
+    })
   })
 })

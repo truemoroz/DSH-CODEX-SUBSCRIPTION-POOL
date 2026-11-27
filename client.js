@@ -45,6 +45,12 @@ window.__ModuleLoader__.load({
       catalogLoading: 'Loading available models…',
       catalogEmpty: 'No models are currently available from this provider.',
       catalogFailed: 'Could not load the available models.',
+      availableModels: 'Available models',
+      availableModelsHint: 'Choose which OpenAI Codex models appear in DSH model selectors.',
+      selectAllModels: 'Select all',
+      modelsCount: '{enabled} / {total}',
+      modelsReadOnly: 'Model selection is read-only in this DSH profile.',
+      modelsMinOne: 'Keep at least one model enabled.',
       loading: 'Loading',
       waitingAuthorization: 'Waiting for authorization…',
       cancelWaiting: 'Cancel',
@@ -94,6 +100,12 @@ window.__ModuleLoader__.load({
       catalogLoading: '正在加载可用模型…',
       catalogEmpty: '此提供商当前没有可用模型。',
       catalogFailed: '无法加载可用模型。',
+      availableModels: '可用模型',
+      availableModelsHint: '选择要在 DSH 模型选择器中显示的 OpenAI Codex 模型。',
+      selectAllModels: '全选',
+      modelsCount: '{enabled} / {total}',
+      modelsReadOnly: '当前 DSH 配置文件中的模型选择为只读。',
+      modelsMinOne: '至少保留一个已启用的模型。',
       loading: '加载中',
       waitingAuthorization: '等待授权…',
       cancelWaiting: '取消',
@@ -138,6 +150,7 @@ window.__ModuleLoader__.load({
       .codexError{margin:12px 0 0;color:var(--dsw-alias-state-error-primary);font-size:12px;line-height:1.5;overflow-wrap:anywhere}.codexEmpty{margin:0;color:var(--dsw-alias-label-tertiary);font-size:13px;line-height:1.55}.codexSignInActions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:14px;align-self:flex-start}.codexAddRow{display:flex;justify-content:flex-end;padding:15px 0 1px}.codexAddAccount{height:38px!important;padding:0 16px!important}.codexDeviceButton{border-color:var(--dsw-alias-border-l2)!important}.codexDevice{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--dsw-alias-border-l2)}.codexDeviceText{display:flex;min-width:0;flex:1;flex-direction:column;gap:2px}.codexDeviceLabel{color:var(--dsw-alias-label-tertiary);font-size:12px;line-height:18px}.codexDeviceCode{font:600 18px/24px ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.08em}.codexDeviceLink{color:var(--dsw-alias-state-business-primary);font-size:13px;text-decoration:none}.codexDeviceLink:hover{text-decoration:underline}.codexSkeleton{height:8px;margin:12px 0;border-radius:99px;background:var(--dsw-alias-bg-skeleton);animation:codexPulse 1.2s ease-in-out infinite alternate}
       .codexPreferences{margin-top:14px;padding-top:12px;border-top:1px solid var(--dsw-alias-border-l2)}.codexPreferencesTitle{margin:0;color:var(--dsw-alias-label-tertiary);font-size:11px;font-weight:700;line-height:18px;letter-spacing:.08em;text-transform:uppercase}.codexPreference{display:flex;min-height:42px;align-items:center;gap:14px;padding:2px 0}.codexPreference+.codexPreference{border-top:1px solid var(--dsw-alias-border-l2)}.codexPreferenceLabel{min-width:0;flex:1;font-size:14px;font-weight:500}.codexToggle{position:relative;width:38px;height:22px;flex:none;border:0;border-radius:99px;background:var(--dsw-alias-bg-skeleton);cursor:pointer}.codexToggle:after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .18s}.codexToggle[data-on=true]{background:var(--dsw-alias-state-business-primary)}.codexToggle[data-on=true]:after{transform:translateX(16px)}.codexToggle:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}
       .codexModelCatalog{display:flex;flex-direction:column;gap:8px;padding-top:10px;border-top:1px solid var(--dsw-alias-border-l2)}.codexModelCatalogTitle{margin:0;color:var(--dsw-alias-label-secondary);font-size:12px;font-weight:600;line-height:18px}.codexModelCatalogState{margin:0;color:var(--dsw-alias-label-tertiary);font-size:12px;line-height:18px}.codexModelCatalogList{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0}.codexModelCatalogItem{max-width:100%;padding:3px 8px;border:1px solid var(--dsw-alias-border-l2);border-radius:6px;color:var(--dsw-alias-label-secondary);font:12px/18px ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere}
+      .codexModelsSection{display:flex;flex-direction:column;gap:8px;margin-top:14px;padding-top:14px;border-top:1px solid var(--dsw-alias-border-l2)}.codexModelsHeader{display:flex;align-items:center;justify-content:space-between;gap:12px}.codexModelsHeading{display:flex;align-items:baseline;gap:8px;min-width:0}.codexModelsTitle{margin:0;font-size:13px;font-weight:600;line-height:18px;color:var(--dsw-alias-label-primary)}.codexModelsCount{font-size:12px;line-height:18px;color:var(--dsw-alias-label-tertiary)}.codexModelsHint{margin:0;font-size:12px;line-height:18px;color:var(--dsw-alias-label-tertiary)}.codexModelsList{display:flex;flex-direction:column;gap:2px}.codexModelRow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--dsw-alias-border-l1)}.codexModelRow:last-child{border-bottom:none}.codexModelInfo{display:flex;flex-direction:column;min-width:0;gap:1px}.codexModelName{font-size:13px;line-height:18px;color:var(--dsw-alias-label-primary)}.codexModelId{font:12px/16px ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--dsw-alias-label-tertiary);overflow-wrap:anywhere}.codexToggle[disabled]{opacity:.45;cursor:not-allowed}
       .codexImageTool{width:min(100%,680px);overflow:hidden;margin:10px 0 14px;border:1px solid var(--dsw-alias-border-l2);border-radius:8px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary)}.codexImageHeader{display:flex;align-items:center;gap:10px;padding:12px 14px}.codexImageMark{display:grid;place-items:center;width:28px;height:28px;flex:none;border-radius:7px;background:var(--dsw-alias-state-business-tertiary);color:var(--dsw-alias-state-business-primary)}.codexImageMark svg{display:block;width:18px;height:18px}.codexImageHeading{display:flex;min-width:0;flex:1;flex-direction:column}.codexImageHeading strong{font-size:13px;line-height:18px}.codexImageHeading span{color:var(--dsw-alias-label-tertiary);font-size:12px;line-height:17px}.codexImageInspect{appearance:none;padding:4px 8px;border:1px solid var(--dsw-alias-border-l2);border-radius:6px;background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;font-size:12px;cursor:pointer}.codexImagePrompt{margin:0;padding:0 14px 12px;color:var(--dsw-alias-label-secondary);font-size:12px;line-height:18px}.codexImagePreviewLink{display:block;line-height:0}.codexImagePreview{display:block;width:100%;height:auto;max-height:560px;object-fit:contain;border-top:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-module-platform)}.codexImageLoading{height:180px;border-top:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-skeleton);animation:codexPulse 1.2s ease-in-out infinite alternate}.codexImageError{margin:0;padding:10px 14px;border-top:1px solid var(--dsw-alias-state-error-secondary);color:var(--dsw-alias-state-error-primary);font-size:12px;line-height:18px}
       @keyframes codexPulse{to{opacity:.4}}@media(max-width:560px){.codexAccount{grid-template-columns:34px minmax(0,1fr);row-gap:7px;padding:8px 0}.codexAccountRight{grid-column:1/3;margin-left:0;gap:9px}.codexMeter,.codexMeterEmpty{margin-left:46px}.codexAccountActions{width:100%;grid-template-columns:minmax(0,1fr) 82px;justify-content:start;gap:6px}.codexAccountActions .codexActivate{width:100%!important;padding:0 7px!important;font-size:13px!important}.codexAccountActions .codexDisconnect{width:82px!important;padding:0 8px!important;font-size:13px!important}.codexResetSlot{grid-column:1/3;justify-content:flex-start}.codexResetSlot:empty{display:none}.codexAccountIdentity{white-space:normal;overflow-wrap:anywhere}.codexAddRow{justify-content:flex-end;padding-left:0}.codexDevice{align-items:flex-start;flex-direction:column;gap:7px}}@media(max-width:410px){.codexAccountActions{display:flex;flex-wrap:wrap}.codexResetSlot{width:100%}}
     `
@@ -234,17 +247,20 @@ window.__ModuleLoader__.load({
       title.textContent = catalogText('catalogTitle')
       panel.appendChild(title)
       if (codexModelCatalogState === 'ready' && codexModels.length > 0) {
-        const list = document.createElement('ul')
-        list.className = 'codexModelCatalogList'
-        for (const model of codexModels) {
-          const item = document.createElement('li')
-          item.className = 'codexModelCatalogItem'
-          item.textContent = model.id
-          if (model.name && model.name !== model.id) item.title = model.name
-          list.appendChild(item)
+        const visibleModels = codexModels.filter((model) => model.enabled !== false)
+        if (visibleModels.length > 0) {
+          const list = document.createElement('ul')
+          list.className = 'codexModelCatalogList'
+          for (const model of visibleModels) {
+            const item = document.createElement('li')
+            item.className = 'codexModelCatalogItem'
+            item.textContent = model.id
+            if (model.name && model.name !== model.id) item.title = model.name
+            list.appendChild(item)
+          }
+          panel.appendChild(list)
+          return
         }
-        panel.appendChild(list)
-        return
       }
       const state = document.createElement('p')
       state.className = 'codexModelCatalogState'
@@ -270,7 +286,11 @@ window.__ModuleLoader__.load({
         const models = Array.isArray(response.models) ? response.models : []
         codexModels = models
           .filter((model) => model && typeof model.id === 'string' && model.id.length > 0)
-          .map((model) => ({ id: model.id, name: typeof model.name === 'string' ? model.name : '' }))
+          .map((model) => ({
+            id: model.id,
+            name: typeof model.name === 'string' ? model.name : '',
+            enabled: model.enabled !== false,
+          }))
         codexModelCatalogState = 'ready'
       } catch (error) {
         if (connection !== ownerConnection) return
@@ -490,8 +510,61 @@ window.__ModuleLoader__.load({
           type: 'button', className: 'codexToggle', role: 'switch',
           'aria-label': props.label, 'aria-checked': props.value ? 'true' : 'false',
           'data-on': props.value ? 'true' : 'false',
-          onClick: () => props.onChange(!props.value),
+          disabled: Boolean(props.disabled),
+          title: props.title || undefined,
+          onClick: () => { if (!props.disabled) props.onChange(!props.value) },
         }),
+      )
+    }
+
+    function AvailableModelsSection(props) {
+      const t = props.t
+      const models = props.models
+      const enabledCount = models.filter((model) => model.enabled).length
+      const allSelected = models.length > 0 && enabledCount === models.length
+      return h('div', { className: 'codexModelsSection' },
+        h('div', { className: 'codexModelsHeader' },
+          h('div', { className: 'codexModelsHeading' },
+            h('h3', { className: 'codexModelsTitle' }, t('availableModels')),
+            models.length > 0 ? h('span', { className: 'codexModelsCount' }, t('modelsCount', { enabled: enabledCount, total: models.length })) : null,
+          ),
+          models.length > 0 && !allSelected && props.writable
+            ? h(Button, {
+                variant: 'ghost', size: 'sm',
+                disabled: props.busy,
+                onClick: () => { void props.selectAll() },
+              }, t('selectAllModels'))
+            : null,
+        ),
+        h('p', { className: 'codexModelsHint' }, props.writable ? t('availableModelsHint') : t('modelsReadOnly')),
+        props.loading
+          ? h('p', { className: 'codexModelCatalogState' }, t('catalogLoading'))
+          : props.error
+            ? h('p', { className: 'codexError', role: 'alert' }, props.error)
+            : models.length === 0
+              ? h('p', { className: 'codexModelCatalogState' }, t('catalogEmpty'))
+              : h('div', { className: 'codexModelsList' }, models.map((model) => {
+                  const lastEnabled = model.enabled && enabledCount <= 1
+                  const disabled = props.busy || !props.writable || lastEnabled
+                  return h('div', { key: model.id, className: 'codexModelRow' },
+                    h('div', { className: 'codexModelInfo' },
+                      h('span', { className: 'codexModelName' }, model.name && model.name !== model.id ? model.name : model.id),
+                      model.name && model.name !== model.id ? h('span', { className: 'codexModelId' }, model.id) : null,
+                    ),
+                    h('button', {
+                      type: 'button',
+                      className: 'codexToggle',
+                      role: 'switch',
+                      'aria-label': model.name && model.name !== model.id ? model.name + ' (' + model.id + ')' : model.id,
+                      'aria-checked': model.enabled ? 'true' : 'false',
+                      'data-on': model.enabled ? 'true' : 'false',
+                      'data-model-toggle': model.id,
+                      disabled,
+                      title: lastEnabled ? t('modelsMinOne') : (!props.writable ? t('modelsReadOnly') : undefined),
+                      onClick: () => { if (!disabled) void props.toggleModel(model.id) },
+                    }),
+                  )
+                })),
       )
     }
 
@@ -505,11 +578,78 @@ window.__ModuleLoader__.load({
       const [hideModels, setHideModels] = usePreference('hideUselessModels', true)
       const [emailPrivacy, setEmailPrivacy] = usePreference('emailPrivacy', false)
       const [showImages, setShowImages] = usePreference('showGeneratedImages', true)
+      const [modelEntries, setModelEntries] = useState(() => codexModels)
+      const [modelsWritable, setModelsWritable] = useState(false)
+      const [modelsLoading, setModelsLoading] = useState(() => codexModelCatalogState === 'idle' || codexModelCatalogState === 'loading')
+      const [modelsBusy, setModelsBusy] = useState(false)
+      const [modelsError, setModelsError] = useState('')
       const expectedAccountCount = useRef(0)
       const sawLoginPending = useRef(false)
       const popupRef = useRef(null)
 
       useEffect(() => { setModelFilter(hideModels) }, [hideModels])
+
+      const applyModelResponse = useCallback((response) => {
+        const list = Array.isArray(response && response.models) ? response.models : []
+        const normalized = list
+          .filter((model) => model && typeof model.id === 'string' && model.id.length > 0)
+          .map((model) => ({
+            id: model.id,
+            name: typeof model.name === 'string' ? model.name : '',
+            enabled: model.enabled !== false,
+          }))
+        codexModels = normalized
+        codexModelCatalogState = 'ready'
+        codexModelCatalogError = ''
+        codexModelCatalogRevision += 1
+        syncCodexModelCatalog()
+        setModelEntries(normalized)
+        setModelsWritable(response && response.writable === true)
+      }, [])
+
+      const loadModels = useCallback(async () => {
+        setModelsLoading(true)
+        try {
+          const response = await accountRequest('models')
+          applyModelResponse(response)
+          setModelsError('')
+        } catch (loadError) {
+          setModelsError(t('catalogFailed') + (messageOf(loadError) ? ' (' + messageOf(loadError) + ')' : ''))
+        } finally {
+          setModelsLoading(false)
+        }
+      }, [applyModelResponse, t])
+
+      const saveModelSelection = useCallback(async (modelIds) => {
+        setModelsBusy(true)
+        try {
+          const response = await accountRequest('set-models', { modelIds })
+          applyModelResponse(response)
+          setModelsError('')
+        } catch (saveError) {
+          setModelsError(messageOf(saveError))
+        } finally {
+          setModelsBusy(false)
+        }
+      }, [applyModelResponse])
+
+      const toggleModel = useCallback((modelId) => {
+        const nextIds = modelEntries
+          .filter((model) => (model.id === modelId ? !model.enabled : model.enabled))
+          .map((model) => model.id)
+        if (nextIds.length === 0) return Promise.resolve()
+        return saveModelSelection(nextIds)
+      }, [modelEntries, saveModelSelection])
+
+      const selectAllModels = useCallback(() => {
+        const allIds = modelEntries.map((model) => model.id)
+        if (allIds.length === 0) return Promise.resolve()
+        return saveModelSelection(allIds)
+      }, [modelEntries, saveModelSelection])
+
+      useEffect(() => {
+        void loadModels()
+      }, [loadModels])
 
       const load = useCallback(async (refresh) => {
         try {
@@ -626,6 +766,16 @@ window.__ModuleLoader__.load({
                   h(PreferenceToggle, { t, label: t('emailPrivacy'), value: emailPrivacy, onChange: setEmailPrivacy }),
                   h(PreferenceToggle, { t, label: t('showImages'), value: showImages, onChange: setShowImages }),
                 ),
+                h(AvailableModelsSection, {
+                  t,
+                  models: modelEntries,
+                  writable: modelsWritable,
+                  loading: modelsLoading,
+                  busy: modelsBusy,
+                  error: modelsError,
+                  toggleModel,
+                  selectAll: selectAllModels,
+                }),
               )
             : h(React.Fragment, null,
                 h('div', { className: 'codexAccount' },
@@ -766,6 +916,7 @@ window.__ModuleLoader__.load({
       ctx.effect(() => () => { connection = null; cachedStatus = null; codexModelCatalogState = 'idle' })
       void refreshCodexModelCatalog()
       ctx.on('llm/adapters-updated', () => { void refreshCodexModelCatalog() })
+      ctx.on('llm/models-updated', (provider) => { if (provider === 'openai-codex') void refreshCodexModelCatalog() })
       ctx.effect(() => {
         installNavLogoObserver()
         return () => {

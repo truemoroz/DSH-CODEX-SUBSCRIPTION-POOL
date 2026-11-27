@@ -25,6 +25,16 @@ interface CredentialDocumentV2 {
     accounts: OpenAICodexCredential[];
 }
 type CredentialDocument = CredentialDocumentV2;
+interface CodexModelEntry {
+    id: string;
+    name: string;
+    enabled: boolean;
+}
+interface CodexModelSelectionState {
+    models: CodexModelEntry[];
+    customized: boolean;
+    writable: boolean;
+}
 interface UsageWindow {
     usedPercent: number;
     windowSeconds?: number;
@@ -107,6 +117,8 @@ export declare class OpenAICodexAuth extends TypertRemoteService {
     private finishLogin;
     private logout;
     private activate;
+    /** Refresh the selected account even though its stored expiry has not passed. */
+    private refreshActiveAccount;
     private beginBrowserLogin;
     /** Begin OpenAI's device-code flow for SSH and other headless environments. */
     private beginDeviceLogin;
@@ -116,6 +128,12 @@ export declare class OpenAICodexAuth extends TypertRemoteService {
     private searchWeb;
     /** Owner-only account operations over DSH's authenticated Remote transport. No token leaves the host. */
     account(action: unknown, input: unknown): Promise<Record<string, unknown>>;
+    private codexSettingsTarget;
+    private discoverCodexCatalog;
+    /** Return all Codex catalog models with their current enabled/disabled status. */
+    modelSelectionState(): Promise<CodexModelSelectionState>;
+    /** Persist the owner's selected Codex models into DSH's llm-pi-ai settings without restart. */
+    setSelectedModels(rawModelIds: unknown): Promise<CodexModelSelectionState>;
     private refreshCredential;
     /** Caller holds the credential-file lock. Failed publication restores both stores or blocks model use. */
     private publish;

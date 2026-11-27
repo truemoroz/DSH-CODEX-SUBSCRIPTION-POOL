@@ -62,6 +62,63 @@ interface CredentialDocumentV2 {
 type CredentialDocument = CredentialDocumentV2
 interface PreferencesDocument { version: 1; serviceTier: ServiceTierSelection }
 
+interface SettingsDescriptorLike {
+  ns: string
+  revision: number
+  value: unknown
+}
+
+type SettingsPathOpLike =
+  | { op: 'set'; path: readonly string[]; value: unknown }
+  | { op: 'unset'; path: readonly string[] }
+
+interface SettingsServiceLike {
+  readonly writable?: boolean
+  describe(): SettingsDescriptorLike[]
+  mutate(ns: string, ops: readonly SettingsPathOpLike[], expectedRevision?: number): Promise<void>
+}
+
+interface CodexModelEntry {
+  id: string
+  name: string
+  enabled: boolean
+}
+
+interface CodexModelSelectionState {
+  models: CodexModelEntry[]
+  customized: boolean
+  writable: boolean
+}
+
+function settingsOf(ctx: Context): SettingsServiceLike | undefined {
+  const candidate: unknown = ctx.get('settings')
+  if (candidate === null || typeof candidate !== 'object') return undefined
+  const service = candidate as Partial<SettingsServiceLike>
+  if (typeof service.describe !== 'function' || typeof service.mutate !== 'function') return undefined
+  return service as SettingsServiceLike
+}
+
+function readRecordAtPath(root: unknown, path: readonly string[]): Record<string, unknown> | undefined {
+  let node: unknown = root
+  for (const segment of path) {
+    if (node === null || typeof node !== 'object' || Array.isArray(node)) return undefined
+    node = Reflect.get(node, segment)
+  }
+  if (node === null || typeof node !== 'object' || Array.isArray(node)) return undefined
+  return node as Record<string, unknown>
+}
+
+function parseConfiguredModels(profile: Record<string, unknown> | undefined): Record<string, unknown>[] {
+  if (profile === undefined || !Array.isArray(profile.models)) return []
+  return profile.models.filter((entry): entry is Record<string, unknown> => (
+    entry !== null
+    && typeof entry === 'object'
+    && !Array.isArray(entry)
+    && typeof (entry as Record<string, unknown>).id === 'string'
+    && ((entry as Record<string, unknown>).id as string).length > 0
+  ))
+}
+
 interface UsageWindow {
   usedPercent: number
   windowSeconds?: number
@@ -919,7 +976,7 @@ export class OpenAICodexAuth extends TypertRemoteService {
       throw new RemoteError('codex/invalid-request', 'Invalid Codex account request.', {})
     }
     const row = input as Record<string, unknown>
-    if (!['status', 'models', 'start', 'start-device', 'cancel-login', 'remove', 'activate', 'redeem', 'service-tier'].includes(action)) {
+    if (!['status', 'models', 'set-models', 'start', 'start-device', 'cancel-login', 'remove', 'activate', 'redeem', 'service-tier'].includes(action)) {
       throw new RemoteError('codex/invalid-request', 'Unknown Codex account action.', {})
     }
     if (['remove', 'activate', 'redeem'].includes(action)
@@ -927,9 +984,8 @@ export class OpenAICodexAuth extends TypertRemoteService {
       throw new RemoteError('codex/invalid-request', 'Choose a saved Codex account.', {})
     }
     try {
-      if (action === 'models') return {
-        models: (await this.ctx.llm.listModels('openai-codex')).map(model => ({ id: model.id, name: model.name })),
-      }
+      if (action === 'models') return await this.modelSelectionState() as unknown as Record<string, unknown>
+      if (action === 'set-models') return { ok: true, ...(await this.setSelectedModels(row.modelIds)) }
       if (action === 'status') return await this.status(row.refresh === true)
       if (action === 'start') return { url: this.beginBrowserLogin(row.add === true).url }
       if (action === 'cancel-login') {
@@ -957,9 +1013,141 @@ export class OpenAICodexAuth extends TypertRemoteService {
       }
       return { ok: true }
     } catch (error) {
+      if (error instanceof RemoteError) throw error
       // Provider and filesystem errors can carry token or path details; the owner gets a safe action hint.
       throw new RemoteError('codex/operation-failed', 'Codex account operation failed. Refresh status and retry, or sign in again if the account expired.', {}, { cause: error })
     }
+  }
+
+  private codexSettingsTarget(): { settingsNs: string; settingsPath: readonly string[] } {
+    const configurable = typeof this.ctx.llm.listConfigurableProviders === 'function'
+      ? this.ctx.llm.listConfigurableProviders().find(entry => entry.provider === 'openai-codex')
+      : undefined
+    return configurable !== undefined
+      ? { settingsNs: configurable.settingsNs, settingsPath: configurable.settingsPath }
+      : { settingsNs: 'llm-pi-ai', settingsPath: ['providers', 'openai-codex'] }
+  }
+
+  private async discoverCodexCatalog(settingsNs: string): Promise<Array<{ id: string; name: string }>> {
+    if (typeof this.ctx.llm.discoverModels === 'function') {
+      try {
+        const discovered = await this.ctx.llm.discoverModels(settingsNs, { provider: 'openai-codex' })
+        if (discovered.length > 0) {
+          return discovered.map(model => ({ id: model.id, name: model.name ?? model.id }))
+        }
+      } catch {
+        // Fall back to the currently advertised adapter models when discovery is unavailable.
+      }
+    }
+    return (await this.ctx.llm.listModels('openai-codex')).map(model => ({ id: model.id, name: model.name }))
+  }
+
+  /** Return all Codex catalog models with their current enabled/disabled status. */
+  async modelSelectionState(): Promise<CodexModelSelectionState> {
+    const target = this.codexSettingsTarget()
+    const discovered = await this.discoverCodexCatalog(target.settingsNs)
+    const settings = settingsOf(this.ctx)
+    const descriptor = settings?.describe().find(row => row.ns === target.settingsNs)
+    const profile = readRecordAtPath(descriptor?.value, target.settingsPath)
+    const configured = parseConfiguredModels(profile)
+
+    const merged: Array<{ id: string; name: string }> = [...discovered]
+    const seen = new Set(merged.map(model => model.id))
+    for (const entry of configured) {
+      const id = String(entry.id)
+      if (seen.has(id)) continue
+      seen.add(id)
+      const label = typeof entry.name === 'string' && entry.name.length > 0 ? entry.name : id
+      merged.push({ id, name: label })
+    }
+
+    const customized = configured.length > 0
+    const enabledIds = customized
+      ? new Set(configured.map(entry => String(entry.id)))
+      : new Set(merged.map(model => model.id))
+    const writable = settings?.writable === true && descriptor !== undefined
+
+    return {
+      models: merged.map(model => ({
+        id: model.id,
+        name: model.name,
+        enabled: enabledIds.has(model.id),
+      })),
+      customized,
+      writable,
+    }
+  }
+
+  /** Persist the owner's selected Codex models into DSH's llm-pi-ai settings without restart. */
+  async setSelectedModels(rawModelIds: unknown): Promise<CodexModelSelectionState> {
+    if (!Array.isArray(rawModelIds)
+      || !rawModelIds.every((id): id is string => typeof id === 'string' && id.trim().length > 0 && id.length <= 256)) {
+      throw new RemoteError('codex/invalid-request', 'Choose one or more valid Codex models.', {})
+    }
+    const requestedSet = new Set(rawModelIds.map(id => id.trim()))
+    if (requestedSet.size === 0) {
+      throw new RemoteError('codex/invalid-request', 'Select at least one Codex model.', {})
+    }
+    const settings = settingsOf(this.ctx)
+    const target = this.codexSettingsTarget()
+    const descriptor = settings?.describe().find(row => row.ns === target.settingsNs)
+    if (settings === undefined || settings.writable !== true || descriptor === undefined) {
+      throw new RemoteError('codex/operation-failed', 'Model settings are read-only in this DSH profile.', {})
+    }
+
+    const discovered = await this.discoverCodexCatalog(target.settingsNs)
+    const profile = readRecordAtPath(descriptor.value, target.settingsPath)
+    const configured = parseConfiguredModels(profile)
+    const existingById = new Map(configured.map(entry => [String(entry.id), entry]))
+    const rawOverrides = profile !== undefined
+      && typeof profile.modelOverrides === 'object'
+      && profile.modelOverrides !== null
+      && !Array.isArray(profile.modelOverrides)
+      ? profile.modelOverrides as Record<string, unknown>
+      : undefined
+
+    const knownOrder = [
+      ...discovered.map(model => model.id),
+      ...configured.map(entry => String(entry.id)).filter(id => !discovered.some(model => model.id === id)),
+    ]
+    const knownSet = new Set(knownOrder)
+    for (const id of requestedSet) {
+      if (!knownSet.has(id)) {
+        throw new RemoteError('codex/invalid-request', `Unknown Codex model "${id}".`, {})
+      }
+    }
+
+    const selectedIds = knownOrder.filter(id => requestedSet.has(id))
+    const allDiscoveredSelected = discovered.length > 0
+      && selectedIds.length === discovered.length
+      && discovered.every(model => requestedSet.has(model.id))
+    const hasCustomEntries = selectedIds.some((id) => {
+      const entry = existingById.get(id)
+      return entry !== undefined && Object.keys(entry).some(key => key !== 'id')
+    })
+
+    const ops: SettingsPathOpLike[] = []
+    if (allDiscoveredSelected && !hasCustomEntries) {
+      ops.push({ op: 'unset', path: [...target.settingsPath, 'models'] })
+    } else {
+      const nextModels = selectedIds.map((id) => {
+        const existing = existingById.get(id)
+        if (existing !== undefined) return existing
+        const override = rawOverrides?.[id]
+        if (override !== null && typeof override === 'object' && !Array.isArray(override)) {
+          return { id, ...(override as Record<string, unknown>) }
+        }
+        return { id }
+      })
+      ops.push({ op: 'set', path: [...target.settingsPath, 'models'], value: nextModels })
+      if (rawOverrides !== undefined && Object.keys(rawOverrides).length > 0) {
+        ops.push({ op: 'unset', path: [...target.settingsPath, 'modelOverrides'] })
+      }
+    }
+
+    await settings.mutate(target.settingsNs, ops, descriptor.revision)
+    this.ctx.emit('llm/models-updated', 'openai-codex')
+    return this.modelSelectionState()
   }
 
   private async refreshCredential(current: OpenAICodexCredential, signal?: AbortSignal): Promise<OpenAICodexCredential> {

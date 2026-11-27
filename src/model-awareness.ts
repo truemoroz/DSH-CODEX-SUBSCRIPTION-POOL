@@ -114,6 +114,7 @@ export function apply(ctx: Context): void {
   })
 
   ctx.on('llm/adapters-updated', () => { void refresh() })
+  ctx.on('llm/models-updated', (provider) => { if (provider === PROVIDER) void refresh() })
   ctx.effect(async () => {
     await refresh()
     return () => { refreshGeneration += 1 }
